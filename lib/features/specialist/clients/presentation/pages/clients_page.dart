@@ -30,11 +30,32 @@ class ClientsPage extends StatefulWidget {
 class _ClientsPageState extends State<ClientsPage> {
   int _selectedTabIndex = 0;
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  SpecialistClientsCubit? _cubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  /// Ask for the next page a little before the list runs out, so the spinner
+  /// is rarely the last thing on screen.
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (!position.hasContentDimensions) return;
+    if (position.pixels >= position.maxScrollExtent - 320) {
+      _cubit?.loadMore();
+    }
   }
 
   String _getStatusString(int index) {
@@ -46,8 +67,8 @@ class _ClientsPageState extends State<ClientsPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<SpecialistClientsCubit>(
-      create: (context) => getIt<SpecialistClientsCubit>()
-        ..getSpecialistClients(status: _getStatusString(_selectedTabIndex)),
+      create: (context) => _cubit = getIt<SpecialistClientsCubit>()
+        ..load(status: _getStatusString(_selectedTabIndex)),
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
@@ -94,11 +115,10 @@ class _ClientsPageState extends State<ClientsPage> {
                           child: AppSearchBar(
                             hintText: 'clients_page.search_hint'.tr(),
                             controller: _searchController,
+                            // Debounced inside the cubit — one request per
+                            // typing burst, not one per keystroke.
                             onChanged: (val) {
-                              context.read<SpecialistClientsCubit>().getSpecialistClients(
-                                    status: _getStatusString(_selectedTabIndex),
-                                    search: val,
-                                  );
+                              context.read<SpecialistClientsCubit>().search(val);
                             },
                           ),
                         ),
@@ -119,7 +139,10 @@ class _ClientsPageState extends State<ClientsPage> {
                               setState(() {
                                 _selectedTabIndex = index;
                               });
-                              context.read<SpecialistClientsCubit>().getSpecialistClients(
+                              if (_scrollController.hasClients) {
+                                _scrollController.jumpTo(0);
+                              }
+                              context.read<SpecialistClientsCubit>().load(
                                     status: _getStatusString(index),
                                     search: _searchController.text,
                                   );
@@ -143,14 +166,13 @@ class _ClientsPageState extends State<ClientsPage> {
                                 return AppErrorView(
                                   error: state.error,
                                   message: state.message,
-                                  onRetry: () => context.read<SpecialistClientsCubit>().getSpecialistClients(
+                                  onRetry: () => context.read<SpecialistClientsCubit>().load(
                                         status: _getStatusString(_selectedTabIndex),
                                         search: _searchController.text,
                                       ),
                                 );
                               } else if (state is SpecialistClientsSuccess) {
-                                final clientResponse = state.data;
-                                final clientsList = clientResponse.data ?? [];
+                                final clientsList = state.clients;
 
                                 ClientStatus cardStatus;
                                 if (_selectedTabIndex == 0) {
@@ -195,15 +217,30 @@ class _ClientsPageState extends State<ClientsPage> {
                                   );
                                 }
 
-                                return ListView.builder(
+                                return Stack(
+                                  children: [
+                                    ListView.builder(
+                                  controller: _scrollController,
                                   padding: EdgeInsets.only(
                                     bottom: 24.h,
                                     left: 16.w,
                                     right: 16.w,
                                     top: 10.h,
                                   ),
-                                  itemCount: clientsList.length,
+                                  // One extra row carries the next-page spinner.
+                                  itemCount:
+                                      clientsList.length + (state.isLoadingMore ? 1 : 0),
                                   itemBuilder: (context, index) {
+                                    if (index >= clientsList.length) {
+                                      return Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 20.h),
+                                        child: const Center(
+                                          child: CircularProgressIndicator(
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
+                                      );
+                                    }
                                     final clientItem = clientsList[index];
                                     final user = clientItem.user;
                                     // `lastAppointment` is a UTC timestamp and
@@ -236,6 +273,22 @@ class _ClientsPageState extends State<ClientsPage> {
                                       },
                                     );
                                   },
+                                    ),
+                                    // A search is in flight. A hairline beats
+                                    // swapping the list for a spinner — the
+                                    // results the person is reading stay put.
+                                    if (state.isSearching)
+                                      const Positioned(
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                        child: LinearProgressIndicator(
+                                          minHeight: 2,
+                                          color: AppColors.primary,
+                                          backgroundColor: Colors.transparent,
+                                        ),
+                                      ),
+                                  ],
                                 );
                               }
                               return const SizedBox.shrink();
