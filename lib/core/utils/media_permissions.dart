@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -35,21 +36,26 @@ class MediaPermissions {
     BuildContext context,
     MediaPermissionKind kind,
   ) async {
-    final Permission permission = _permissionFor(kind);
-    final PermissionStatus current = await permission.status;
+    final List<Permission> permissions = _permissionsFor(kind);
+    final List<PermissionStatus> current = <PermissionStatus>[
+      for (final Permission permission in permissions) await permission.status,
+    ];
 
-    if (current.isGranted || current.isLimited) return true;
+    if (current.any(_isUsable)) return true;
 
     // Nothing left to ask — the OS will not show the dialog again, so the only
-    // way out is the app's settings page.
-    if (current.isRestricted || current.isPermanentlyDenied) {
+    // way out is the app's settings page. Only the permission that maps to
+    // something on this OS version can reach this state; the other one reports a
+    // plain denial, never a permanent one.
+    if (current.any((s) => s.isRestricted || s.isPermanentlyDenied)) {
       if (context.mounted) await _offerSettings(context, kind);
       return false;
     }
 
-    final PermissionStatus updated = await permission.request();
+    final Map<Permission, PermissionStatus> updated =
+        await permissions.request();
 
-    if (updated.isGranted || updated.isLimited) return true;
+    if (updated.values.any(_isUsable)) return true;
 
     // A picker that just closes on refusal looks broken; say what was refused.
     if (context.mounted) {
@@ -58,12 +64,40 @@ class MediaPermissions {
     return false;
   }
 
-  static Permission _permissionFor(MediaPermissionKind kind) {
+  /// A partial photo grant is access, not a refusal — see the note on [ensure].
+  static bool _isUsable(PermissionStatus status) =>
+      status.isGranted || status.isLimited;
+
+  /// The permissions to ask for, in the order they should be considered.
+  ///
+  /// Gallery needs two on Android because `permission_handler` resolves each one
+  /// against a single OS version and leaves the other resolving to nothing:
+  ///
+  /// * `Permission.photos` → `READ_MEDIA_IMAGES`, Android 13+ only. On older
+  ///   devices its manifest-name list comes back empty, which the plugin reports
+  ///   as a flat denial with no dialog ever shown — a silently dead gallery on
+  ///   every device below API 33, and `minSdk` here is 26.
+  /// * `Permission.storage` → `READ_EXTERNAL_STORAGE`, declared with
+  ///   `maxSdkVersion="32"`, so Android 13+ strips it from the installed package
+  ///   and that one resolves to nothing instead.
+  ///
+  /// Exactly one of them is live on any given device, so requesting both shows a
+  /// single dialog and the pair is read as "granted if either is". Android only:
+  /// `Permission.storage` is implicitly granted on iOS, which would swallow the
+  /// photo prompt entirely.
+  static List<Permission> _permissionsFor(MediaPermissionKind kind) {
     return switch (kind) {
-      MediaPermissionKind.camera => Permission.camera,
-      MediaPermissionKind.microphone => Permission.microphone,
-      MediaPermissionKind.gallery => Permission.photos,
-      MediaPermissionKind.location => Permission.locationWhenInUse,
+      MediaPermissionKind.camera => const <Permission>[Permission.camera],
+      MediaPermissionKind.microphone => const <Permission>[
+        Permission.microphone,
+      ],
+      MediaPermissionKind.location => const <Permission>[
+        Permission.locationWhenInUse,
+      ],
+      MediaPermissionKind.gallery => <Permission>[
+        Permission.photos,
+        if (defaultTargetPlatform == TargetPlatform.android) Permission.storage,
+      ],
     };
   }
 
