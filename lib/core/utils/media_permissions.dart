@@ -19,23 +19,24 @@ class MediaPermissions {
   ///
   /// ### What the gallery grant does and does not control
   ///
-  /// The permission is asked for so the app has a real "Photos and videos"
-  /// entry the user can find and change in system settings, and so the prompt
-  /// appears before the picker opens.
+  /// Android gallery needs no permission: `image_picker` runs on
+  /// ACTION_PICK_IMAGES (see `configureMediaPickers`), which is out of process
+  /// and hands back a per-item URI grant. The manifest declares no
+  /// READ_MEDIA_* permission, as Google Play requires.
   ///
-  /// It does not filter the picker. `image_picker` runs on ACTION_PICK_IMAGES
-  /// on Android (see `configureMediaPickers`) and on PHPickerViewController on
-  /// iOS; both pick out of process and hand back a per-item URI grant, so the
-  /// picker lists the whole library even under a `limited` grant. Honouring the
-  /// selected subset instead would mean querying MediaStore directly — the
-  /// original bug, where the app stayed pinned to the photos chosen the first
-  /// time and never saw a later selection.
-  ///
-  /// A `limited` status is therefore treated as success, not as a refusal.
+  /// On iOS the prompt is asked for before the picker opens, and a `limited`
+  /// status is treated as success, not as a refusal.
   static Future<bool> ensure(
     BuildContext context,
     MediaPermissionKind kind,
   ) async {
+    // Android picks through the system photo picker, which needs no grant, and
+    // the manifest declares no media permission for Play policy reasons.
+    if (kind == MediaPermissionKind.gallery &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      return true;
+    }
+
     final List<Permission> permissions = _permissionsFor(kind);
     final List<PermissionStatus> current = <PermissionStatus>[
       for (final Permission permission in permissions) await permission.status,
@@ -70,21 +71,7 @@ class MediaPermissions {
 
   /// The permissions to ask for, in the order they should be considered.
   ///
-  /// Gallery needs two on Android because `permission_handler` resolves each one
-  /// against a single OS version and leaves the other resolving to nothing:
-  ///
-  /// * `Permission.photos` → `READ_MEDIA_IMAGES`, Android 13+ only. On older
-  ///   devices its manifest-name list comes back empty, which the plugin reports
-  ///   as a flat denial with no dialog ever shown — a silently dead gallery on
-  ///   every device below API 33, and `minSdk` here is 26.
-  /// * `Permission.storage` → `READ_EXTERNAL_STORAGE`, declared with
-  ///   `maxSdkVersion="32"`, so Android 13+ strips it from the installed package
-  ///   and that one resolves to nothing instead.
-  ///
-  /// Exactly one of them is live on any given device, so requesting both shows a
-  /// single dialog and the pair is read as "granted if either is". Android only:
-  /// `Permission.storage` is implicitly granted on iOS, which would swallow the
-  /// photo prompt entirely.
+  /// Gallery only reaches here on iOS; Android returns early in [ensure].
   static List<Permission> _permissionsFor(MediaPermissionKind kind) {
     return switch (kind) {
       MediaPermissionKind.camera => const <Permission>[Permission.camera],
@@ -94,10 +81,7 @@ class MediaPermissions {
       MediaPermissionKind.location => const <Permission>[
         Permission.locationWhenInUse,
       ],
-      MediaPermissionKind.gallery => <Permission>[
-        Permission.photos,
-        if (defaultTargetPlatform == TargetPlatform.android) Permission.storage,
-      ],
+      MediaPermissionKind.gallery => const <Permission>[Permission.photos],
     };
   }
 

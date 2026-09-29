@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 
 /// Helper class to manage app permissions for camera, photos, and microphone.
@@ -49,12 +50,12 @@ class PermissionHelper {
 
   /// Get photo library permission status.
   ///
-  /// No `Permission.storage` fallback: `READ_EXTERNAL_STORAGE` is capped at
-  /// `maxSdkVersion="32"` in the manifest, so on Android 13+ requesting it
-  /// resolves to `permanentlyDenied` and used to poison the photos result —
-  /// after one refusal the caller bailed out without ever showing a dialog
-  /// again. `Permission.photos` already resolves per SDK level on its own.
-  static Future<ph.PermissionStatus> getPhotosStatus() {
+  /// Android has no photo permission: the app uses the system photo picker and
+  /// declares no READ_MEDIA_* permission, so access is always available.
+  static Future<ph.PermissionStatus> getPhotosStatus() async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return ph.PermissionStatus.granted;
+    }
     return ph.Permission.photos.status;
   }
 
@@ -158,7 +159,10 @@ class PermissionHelper {
     }
   }
 
-  static Future<ph.PermissionStatus> _requestPhotos() {
+  static Future<ph.PermissionStatus> _requestPhotos() async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return ph.PermissionStatus.granted;
+    }
     return ph.Permission.photos.request();
   }
 }

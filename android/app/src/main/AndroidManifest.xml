@@ -10,44 +10,21 @@
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <!--
-        Gallery / media access.
+        No gallery / media storage permissions on purpose.
 
-        Declared so the app owns a real "Photos and videos" entry in the system
-        settings screen, and so the runtime prompt appears before the picker
-        opens. MediaPermissions.ensure requests these for
-        MediaPermissionKind.gallery.
-
-        READ_MEDIA_VISUAL_USER_SELECTED is what adds the third option — "Select
-        photos and videos" — to the Android 14+ dialog, and what makes a partial
-        grant persist instead of being re-asked every launch. permission_handler
-        reports it as PermissionStatus.limited, which ensure() accepts.
-
-        Note on what the grant does and does not control: picking runs through
-        ACTION_PICK_IMAGES (see configureMediaPickers), which is out of process,
-        so the picker lists the full library regardless of a limited grant and
-        returns a fresh URI grant per selected item. The permission gates the
-        app's own access to MediaStore, not what the picker shows.
+        Google Play rejects READ_MEDIA_IMAGES / READ_MEDIA_VIDEO for apps that
+        only need to pick a few files. Every pick here goes through the system
+        photo picker (ACTION_PICK_IMAGES via configureMediaPickers) or the
+        Storage Access Framework (file_picker), both out of process and
+        permission-free. The tools:node="remove" entries keep a plugin from
+        merging them back in.
     -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-
-    <!--
-        Legacy storage — Android 12 and below, where permission_handler maps
-        Permission.photos onto READ_EXTERNAL_STORAGE. Without the declaration a
-        request there comes back permanentlyDenied on a device that was never
-        actually asked, and nothing shows up in app settings either.
-        maxSdkVersion caps them off on Android 13+, where READ_MEDIA_* replaces
-        them.
-    -->
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28"
-        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
 
     <!-- Chat: voice message recording -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
