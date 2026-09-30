@@ -26,7 +26,16 @@ class OpenRouterMealService {
 
   final String apiKey;
 
-  static const String _model = 'google/gemma-4-26b-a4b-it:free';
+  /// Vision models tried in order. OpenRouter falls through to the next entry
+  /// when one is rate limited or down, so a saturated free pool no longer
+  /// fails the whole scan. All three accept images.
+  ///
+  /// OpenRouter rejects a list longer than three, so this is the ceiling.
+  static const List<String> _models = [
+    'google/gemma-4-26b-a4b-it:free',
+    'google/gemma-4-31b-it:free',
+    'thinkingmachines/inkling-small:free',
+  ];
   static const String _endpoint =
       'https://openrouter.ai/api/v1/chat/completions';
 
@@ -49,7 +58,7 @@ class OpenRouterMealService {
     final String base64Image = base64Encode(compressedBytes);
 
     final Map<String, dynamic> body = {
-      'model': _model,
+      'models': _models,
       'messages': [
         {
           'role': 'user',
