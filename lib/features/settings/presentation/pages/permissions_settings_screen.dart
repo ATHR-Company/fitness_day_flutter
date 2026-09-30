@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:fitness_day/core/utils/permission_helper.dart';
@@ -77,14 +78,17 @@ class _PermissionsSettingsScreenState extends State<PermissionsSettingsScreen>
             onTap: () => _handleCameraPermission(),
           ),
           const Divider(),
-          _buildPermissionTile(
-            icon: Icons.photo_library,
-            title: 'permissions_settings.photos_permission'.tr(),
-            subtitle: 'permissions_settings.photos_permission_subtitle'.tr(),
-            isGranted: _photosGranted,
-            onTap: () => _handlePhotosPermission(),
-          ),
-          const Divider(),
+          // Android uses the system photo picker; there is nothing to grant.
+          if (defaultTargetPlatform != TargetPlatform.android) ...[
+            _buildPermissionTile(
+              icon: Icons.photo_library,
+              title: 'permissions_settings.photos_permission'.tr(),
+              subtitle: 'permissions_settings.photos_permission_subtitle'.tr(),
+              isGranted: _photosGranted,
+              onTap: () => _handlePhotosPermission(),
+            ),
+            const Divider(),
+          ],
           _buildPermissionTile(
             icon: Icons.mic,
             title: 'permissions_settings.microphone_permission'.tr(),
