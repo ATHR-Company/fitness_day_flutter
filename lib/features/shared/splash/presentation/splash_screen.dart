@@ -74,9 +74,11 @@ class _SplashScreenState extends State<SplashScreen> {
           context.go(UserAppRoutes.home);
         }
       } else if (appCache.hasSeenOnboarding()) {
-        context.go(SharedRoutes.roleSelection);
+        // One login screen for everyone — the server decides the role.
+        context.go(UserAppRoutes.login);
       } else {
-        context.go(SharedRoutes.onboarding);
+        // First launch: pick a language, then the onboarding slides.
+        context.go(SharedRoutes.languageSelection);
       }
     }
   }
@@ -92,7 +94,8 @@ class _SplashScreenState extends State<SplashScreen> {
   /// Trusting the flag alone sent the app straight to Home, where every request
   /// went out with no Authorization header and came back 401 — the app looked
   /// broken until the user cleared its data. Checking here means that install
-  /// simply starts at role selection, which is what a logged-out app should do.
+  /// simply starts at the login screen, which is what a logged-out app should
+  /// do.
   Future<void> _repairOrphanedSession(AppCache appCache) async {
     if (!appCache.isLoggedIn()) return;
 

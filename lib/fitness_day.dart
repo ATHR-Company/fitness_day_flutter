@@ -16,13 +16,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// The active role for the current session.
 enum AppRole { none, user, specialist }
 
-/// Global notifier — role_selection_page calls [RoleNotifier.setRole] after
-/// the user picks a role. Consumed by SplashScreen and LogoutDialog.
+/// Global notifier for the session's role. Set by the login flow
+/// ([UserAuthCubit]) once the server reports the account's role, by
+/// SplashScreen on a restored session, and reset to [AppRole.none] on logout.
+/// Consumed by LogoutDialog, notification routing and the language dialog.
 class RoleNotifier extends ValueNotifier<AppRole> {
   RoleNotifier() : super(AppRole.none);
 
   static final instance = RoleNotifier();
-  bool bypassSplashToRoleSelection = false;
 
   void setRole(AppRole role) => value = role;
 }

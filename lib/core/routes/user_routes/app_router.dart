@@ -4,7 +4,6 @@ import 'package:fitness_day/core/routes/user_routes/app_routes.dart';
 import 'package:fitness_day/features/shared/splash/presentation/splash_screen.dart';
 import 'package:fitness_day/features/shared/onboarding/presentation/pages/onboarding_page.dart'
     as onboarding;
-import 'package:fitness_day/features/shared/role_selection/presentation/pages/role_selection_page.dart';
 import 'package:fitness_day/features/user/auth/presentation/pages/login_page.dart';
 import 'package:fitness_day/features/user/auth/presentation/pages/forgot_password_page.dart';
 import 'package:fitness_day/features/user/auth/presentation/pages/otp_verification_page.dart';
@@ -48,10 +47,6 @@ class UserAppRouter {
       GoRoute(
         path: SharedRoutes.onboarding,
         builder: (context, state) => const onboarding.OnboardingPage(),
-      ),
-      GoRoute(
-        path: SharedRoutes.roleSelection,
-        builder: (context, state) => const RoleSelectionPage(),
       ),
 
       // ── User Auth ──────────────────────────────────────────

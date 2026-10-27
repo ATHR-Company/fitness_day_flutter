@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 import 'dart:math' as math;
-import 'package:fitness_day/core/routes/shared/shared_routes.dart';
+import 'package:fitness_day/core/routes/user_routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -68,7 +68,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _finishOnboarding() async {
     await di.getIt<AppCache>().saveHasSeenOnboarding(true);
-    if (mounted) context.go(SharedRoutes.roleSelection);
+    if (mounted) context.go(UserAppRoutes.login);
   }
 
   @override

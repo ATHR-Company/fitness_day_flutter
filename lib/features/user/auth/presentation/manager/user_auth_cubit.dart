@@ -22,6 +22,7 @@ import 'package:fitness_day/features/user/auth/domain/usecases/user_resend_otp_u
 import 'user_auth_state.dart';
 import 'package:fitness_day/core/errors/app_error.dart';
 import 'package:fitness_day/core/errors/failures.dart';
+import 'package:fitness_day/fitness_day.dart';
 
 class UserAuthCubit extends Cubit<UserAuthState> {
   final UserSignupUseCase _signupUseCase;
@@ -102,7 +103,7 @@ class UserAuthCubit extends Cubit<UserAuthState> {
         await _appCache.saveUserType('user');
         // Only mark the session as "logged in" (so splash auto-resumes to
         // home) once the user has actually finished onboarding. Otherwise,
-        // closing the app mid-signup lands back on role selection next time.
+        // closing the app mid-signup lands back on the login screen next time.
         if (data.isPersonalDataComplete && data.isSurveyComplete) {
           await _appCache.saveIsLoggedIn(true);
         }
@@ -110,6 +111,8 @@ class UserAuthCubit extends Cubit<UserAuthState> {
         final currentUser = _appCache.getUser();
         await _appCache.saveUser(currentUser);
         await _socketService.connectWithStoredToken();
+        // Signup and social sign-in only ever create client accounts.
+        RoleNotifier.instance.setRole(AppRole.user);
         emit(UserVerifyOtpSuccess(data));
       case FailureResult(:final failure):
         emit(UserAuthFailure(failure.message, error: AppError.from(failure)));
@@ -137,7 +140,7 @@ class UserAuthCubit extends Cubit<UserAuthState> {
         await _appCache.saveUserType('user');
         // Only mark the session as "logged in" (so splash auto-resumes to
         // home) once the user has actually finished onboarding. Otherwise,
-        // closing the app mid-signup lands back on role selection next time.
+        // closing the app mid-signup lands back on the login screen next time.
         if (data.isPersonalDataComplete && data.isSurveyComplete) {
           await _appCache.saveIsLoggedIn(true);
         }
@@ -145,12 +148,17 @@ class UserAuthCubit extends Cubit<UserAuthState> {
         final currentUser = _appCache.getUser();
         await _appCache.saveUser(currentUser);
         await _socketService.connectWithStoredToken();
+        // Signup and social sign-in only ever create client accounts.
+        RoleNotifier.instance.setRole(AppRole.user);
         emit(UserVerifyOtpSuccess(data));
       case FailureResult(:final failure):
         emit(UserAuthFailure(failure.message, error: AppError.from(failure)));
     }
   }
 
+  /// Signs in any account — client or specialist — through the unified
+  /// `POST /auth/signin`, and sets up the session for whichever role the
+  /// server reports.
   Future<void> signin(UserSigninRequest request) async {
     emit(const UserAuthLoading());
     await _prepareForNewAuthSession();
@@ -167,6 +175,17 @@ class UserAuthCubit extends Cubit<UserAuthState> {
       case Success(:final data):
         await _secureCache.saveToken(data.accessToken);
         await _secureCache.saveRefreshToken(data.refreshToken);
+        if (data.isSpecialist) {
+          // One login screen serves both roles; the server tells us which
+          // one this phone number is. A specialist has no onboarding, so the
+          // session is complete straight away.
+          await _appCache.saveUserType('specialist');
+          await _appCache.saveIsLoggedIn(true);
+          await _socketService.connectWithStoredToken();
+          RoleNotifier.instance.setRole(AppRole.specialist);
+          emit(UserSigninSuccess(data));
+          return;
+        }
         await _appCache.saveUserType('user');
         if (data.isPersonalDataComplete && data.isSurveyComplete) {
           await _appCache.saveIsLoggedIn(true);
@@ -175,6 +194,7 @@ class UserAuthCubit extends Cubit<UserAuthState> {
         final currentUser = _appCache.getUser();
         await _appCache.saveUser(currentUser.copyWith(phone: request.phone));
         await _socketService.connectWithStoredToken();
+        RoleNotifier.instance.setRole(AppRole.user);
         emit(UserSigninSuccess(data));
       case FailureResult(:final failure):
         emit(UserAuthFailure(failure.message, error: AppError.from(failure)));

@@ -30,6 +30,9 @@ class UserSigninResponseModel {
   final String refreshToken;
   final bool isPersonalDataComplete;
   final bool isSurveyComplete;
+
+  /// Role of the account behind the phone number: `user` or `specialist`.
+  /// `POST /auth/signin` serves both, so this decides where the app goes next.
   final String type;
 
   const UserSigninResponseModel({
@@ -43,18 +46,29 @@ class UserSigninResponseModel {
     required this.type,
   });
 
+  bool get isSpecialist => type == 'specialist';
+
   factory UserSigninResponseModel.fromJson(Map<String, dynamic> json) {
     final data = json['data'] as Map<String, dynamic>;
-    final completionStatus = data['completionStatus'] as Map<String, dynamic>;
+    final type =
+        data['type'] as String? ?? data['userType'] as String? ?? 'user';
+    // Specialists have no onboarding, so a missing block means "complete" for
+    // them; for a client it falls back to the onboarding screens.
+    final completionStatus =
+        data['completionStatus'] as Map<String, dynamic>? ?? const {};
+    final completeByDefault = type == 'specialist';
     return UserSigninResponseModel(
       success: json['success'] as bool,
       statusCode: json['statusCode'] as int,
       message: json['message'] as String,
       accessToken: data['accessToken'] as String,
       refreshToken: data['refreshToken'] as String,
-      isPersonalDataComplete: completionStatus['isPersonalDataComplete'] as bool? ?? false,
-      isSurveyComplete: completionStatus['isSurveyComplete'] as bool? ?? false,
-      type: data['type'] as String? ?? 'user',
+      isPersonalDataComplete:
+          completionStatus['isPersonalDataComplete'] as bool? ??
+          completeByDefault,
+      isSurveyComplete:
+          completionStatus['isSurveyComplete'] as bool? ?? completeByDefault,
+      type: type,
     );
   }
 }

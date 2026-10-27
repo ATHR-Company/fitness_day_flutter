@@ -84,7 +84,7 @@ class FcmHelper {
   /// The real token whenever the device has one. When it does not, a stand-in
   /// that is **unique to this install**.
   ///
-  /// This exists only because `/auth/user/signup` and `/auth/user/signin`
+  /// This exists only because `/auth/user/signup` and `/auth/signin`
   /// reject a request without the field (`400 — رمز FCM مطلوب`). Given that,
   /// the choice is not between a fake token and no token, it is between a fake
   /// token that is unique and one that is shared. The previous constant

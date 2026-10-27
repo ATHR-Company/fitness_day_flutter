@@ -14,6 +14,8 @@ abstract class UserAuthRemoteDataSource {
   Future<UserSignupResponseModel> signup(UserSignupRequest request);
   Future<UserVerifyOtpResponseModel> verifyOtp(UserVerifyOtpRequest request);
   Future<UserVerifyOtpResponseModel> socialAuth(SocialAuthRequest request);
+  /// Unified sign-in for users and specialists — the response's `type` says
+  /// which one the phone number belongs to.
   Future<UserSigninResponseModel> signin(UserSigninRequest request);
   Future<ForgotPasswordTokenResponseModel> sendForgotPasswordOtp(
     ForgotPasswordSendOtpRequest request,
@@ -73,7 +75,7 @@ class UserAuthRemoteDataSourceImpl implements UserAuthRemoteDataSource {
   @override
   Future<UserSigninResponseModel> signin(UserSigninRequest request) async {
     final response = await _apiService.post(
-      ApiEndpoints.userSignin,
+      ApiEndpoints.signin,
       data: request.toJson(),
     );
     return UserSigninResponseModel.fromJson(response.data as Map<String, dynamic>);

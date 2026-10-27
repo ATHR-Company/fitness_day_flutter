@@ -119,7 +119,7 @@ Thin Dio wrapper with `get()`, `post()`, `patch()`, `delete()` methods.
 - **Proactive refresh:** checks token expiry (JWT decode) 10s before expiry on every request
 - **Single-flight refresh:** concurrent 401s share one in-flight refresh call via `_refreshFuture`
 - **401 retry:** failed request is retried once with the new token
-- **Session expired:** clears all caches + redirects to `/role-selection`
+- **Session expired:** clears all caches + redirects to the unified login (`/user-login`)
 - Adds `lang` header from `AppLocale.langCode` on every request
 
 ### ApiResult (`lib/core/network/api_result.dart`)
@@ -161,9 +161,14 @@ Keys stored: `access_token`, `refresh_token`
 ### Shared Routes
 ```
 /               → Splash
+/language       → Language selection (first launch only, leads into onboarding)
 /onboarding     → Onboarding
-/role-selection → Role selection
 ```
+
+Flow: splash → (first launch) `/language` → `/onboarding` → `/user-login`; returning
+logged-out → `/user-login`. There is no role selection: `/user-login` is the single login
+screen for users AND specialists — `POST /auth/signin` returns `type` and the app routes to
+the user or specialist side. Sign up / Google / Apple create client accounts only.
 
 ### User Routes (UserAppRoutes)
 ```
@@ -180,7 +185,7 @@ App:     /user-home, /user-profile, /personal-profile, /user-progress,
 
 ### Specialist Routes (SpecialistAppRoutes)
 ```
-/login, /home, /visits, /profile, /clients,
+/login (legacy — redirects to /user-login), /home, /visits, /profile, /clients,
 /today-tasks, /specialist-notifications
 ```
 
@@ -280,7 +285,7 @@ Runtime language sync: `AppLocale.set('ar')` — updates the `lang` header on al
 ### User Features (`lib/features/user/`)
 | Feature | Key screens/cubits |
 |---------|-------------------|
-| `auth` | Signup, OTP, signin, social (Google), forgot password, user info, fitness/diet system, health problems, BMI report |
+| `auth` | Signup, OTP, unified signin (users + specialists), social (Google/Apple), forgot password, user info, fitness/diet system, health problems, BMI report |
 | `user_home` | Home dashboard, articles, saved articles, scan meal (camera + Gemini AI), hydration details, steps/running details |
 | `visits` | Visit log, visit details, diet plan, meal details, upcoming visit, assessments, change assessment requests |
 | `workout` | Workout plan, workout details, workout video player, rest timer |
@@ -294,7 +299,7 @@ Runtime language sync: `AppLocale.set('ar')` — updates the `lang` header on al
 ### Specialist Features (`lib/features/specialist/`)
 | Feature | Key screens/cubits |
 |---------|-------------------|
-| `auth` | Login, logout (JWT + SecureCache) |
+| `auth` | Logout (JWT + SecureCache); login happens on the unified user login screen |
 | `home` | Dashboard — client count, follow-up alerts, today's visits |
 | `visits` | Assessment history, visit details, start/finish visit, custom plan (add/edit meals/workouts/activities), health report, goal update |
 | `clients` | Clients list, client profile, upcoming/previous assessments, progress charts |
@@ -303,7 +308,7 @@ Runtime language sync: `AppLocale.set('ar')` — updates the `lang` header on al
 | `notifications` | Specialist notifications, mark read |
 
 ### Shared Features (`lib/features/shared/`)
-- Splash, onboarding, role selection, conversations/chat, AI chat
+- Splash, language selection + onboarding, conversations/chat, AI chat
 
 ---
 
@@ -314,10 +319,10 @@ Runtime language sync: `AppLocale.set('ar')` — updates the `lang` header on al
 
 ### Auth
 ```
+POST /auth/signin              ← unified login (users + specialists); data.type = user | specialist
 POST /auth/user/signup
-POST /auth/user/signin
 POST /auth/user/verify-otp
-POST /auth/specialist/signin
+POST /auth/specialist/signin   (legacy, no longer used by the app)
 POST /auth/specialist/signout
 POST /auth/social
 POST /auth/refresh
@@ -509,8 +514,7 @@ clients_page.*  — specialist clients
 market.*        — store / market
 challenges.*    — challenges feature
 exercise_details_dialog.*
-onboarding.*
-role_selection.*
+onboarding.*    — onboarding + first-launch language picker
 errors.*        — offline / network errors
 ```
 

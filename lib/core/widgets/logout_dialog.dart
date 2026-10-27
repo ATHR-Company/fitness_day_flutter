@@ -5,7 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:fitness_day/core/theme/app_colors.dart';
 import 'package:fitness_day/core/theme/app_text_styles.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fitness_day/core/routes/shared/shared_routes.dart';
+import 'package:fitness_day/core/routes/user_routes/app_routes.dart';
 import 'package:fitness_day/features/specialist/auth/presentation/manager/auth_cubit.dart';
 import 'package:fitness_day/features/specialist/auth/presentation/manager/auth_state.dart';
 import 'package:fitness_day/fitness_day.dart';
@@ -122,7 +122,7 @@ class LogoutDialog extends StatelessWidget {
                     listener: (context, state) {
                       if (state is AuthLoggedOut) {
                         Navigator.pop(context);
-                        context.go(SharedRoutes.roleSelection);
+                        context.go(UserAppRoutes.login);
                       }
                     },
                     builder: (context, state) {
@@ -157,7 +157,7 @@ class LogoutDialog extends StatelessWidget {
                                   RoleNotifier.instance.setRole(AppRole.none);
                                   if (context.mounted) {
                                     Navigator.pop(context);
-                                    context.go(SharedRoutes.roleSelection);
+                                    context.go(UserAppRoutes.login);
                                   }
                                 }
                               },

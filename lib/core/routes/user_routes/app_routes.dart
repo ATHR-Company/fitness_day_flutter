@@ -2,6 +2,7 @@ import 'package:fitness_day/core/routes/shared/shared_routes.dart';
 
 class UserAppRoutes extends SharedRoutes {
   // ── User Auth ────────────────────────────────────────────
+  /// The unified login screen — users and specialists both sign in here.
   static const String login = '/user-login';
   static const String forgotPassword = '/forgot-password';
   static const String otpVerification = '/otp-verification';

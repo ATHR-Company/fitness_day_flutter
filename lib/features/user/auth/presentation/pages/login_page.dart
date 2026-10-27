@@ -1,5 +1,4 @@
 import 'package:fitness_day/core/routes/user_routes/app_routes.dart';
-import 'package:fitness_day/core/routes/shared/shared_routes.dart';
 import 'package:fitness_day/core/widgets/app_image.dart';
 import 'package:fitness_day/core/network/device_type_helper.dart';
 import 'package:fitness_day/core/routes/specialist_routes/app_routes.dart';
@@ -28,6 +27,7 @@ import 'package:fitness_day/features/user/auth/presentation/manager/user_setup_c
 import 'package:fitness_day/core/network/google_sign_in_helper.dart';
 import 'package:fitness_day/core/widgets/errors/show_app_error.dart';
 import 'package:fitness_day/core/utils/validators.dart';
+import 'package:fitness_day/features/user/auth/presentation/widgets/auth_agreement_text.dart';
 
 class UserLoginPage extends StatefulWidget {
   const UserLoginPage({super.key});
@@ -72,44 +72,25 @@ class _UserLoginPageState extends State<UserLoginPage> {
       body: BlocListener<UserAuthCubit, UserAuthState>(
         listener: (context, state) {
           if (state is UserVerifyOtpSuccess) {
+            // Google / Apple sign-in — client accounts only.
             if (state.response.type == 'user') {
-              if (!state.response.isPersonalDataComplete ||
-                  !state.response.isSurveyComplete) {
-                context.read<UserSetupCubit>().fetchLookups();
-              }
-              if (!state.response.isPersonalDataComplete) {
-                context.pushReplacement(UserAppRoutes.userInfo);
-              } else if (!state.response.isSurveyComplete) {
-                context.pushReplacement(UserAppRoutes.healthProblems);
-              } else {
-                // `go`, not `pushReplacement`: role-selection pushed this page,
-                // so replacing it would leave role-selection sitting under
-                // home and back would exit the session. `go` rebuilds the
-                // stack as just [home].
-                context.go(UserAppRoutes.home);
-              }
+              _continueAsUser(
+                isPersonalDataComplete: state.response.isPersonalDataComplete,
+                isSurveyComplete: state.response.isSurveyComplete,
+              );
             } else {
               context.go(SpecialistAppRoutes.home);
             }
           } else if (state is UserSigninSuccess) {
-            if (state.response.type == 'user') {
-              if (!state.response.isPersonalDataComplete ||
-                  !state.response.isSurveyComplete) {
-                context.read<UserSetupCubit>().fetchLookups();
-              }
-              if (!state.response.isPersonalDataComplete) {
-                context.pushReplacement(UserAppRoutes.userInfo);
-              } else if (!state.response.isSurveyComplete) {
-                context.pushReplacement(UserAppRoutes.healthProblems);
-              } else {
-                // `go`, not `pushReplacement`: role-selection pushed this page,
-                // so replacing it would leave role-selection sitting under
-                // home and back would exit the session. `go` rebuilds the
-                // stack as just [home].
-                context.go(UserAppRoutes.home);
-              }
-            } else {
+            // Unified login: the server decided the role from the phone
+            // number, and the cubit has already set up that role's session.
+            if (state.response.isSpecialist) {
               context.go(SpecialistAppRoutes.home);
+            } else {
+              _continueAsUser(
+                isPersonalDataComplete: state.response.isPersonalDataComplete,
+                isSurveyComplete: state.response.isSurveyComplete,
+              );
             }
           } else if (state is UserAuthFailure) {
             showAppError(context, state.error, message: state.message);
@@ -130,34 +111,6 @@ class _UserLoginPageState extends State<UserLoginPage> {
                   bottom: false,
                   child: Column(
                     children: [
-                      // ── Back button ──────────────────────────────────────
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 8.h,
-                        ),
-                        child: SizedBox(
-                          height: 48.h,
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: IconButton(
-                              onPressed: () =>
-                                  context.go(SharedRoutes.roleSelection),
-                              padding: EdgeInsets.zero,
-                              constraints: BoxConstraints(
-                                minHeight: 48.h,
-                                minWidth: 48.w,
-                              ),
-                              icon: Icon(
-                                Icons.chevron_left,
-                                color: AppColors.textPrimary,
-                                size: 32.sp,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
                       // ── Scrollable form area ─────────────────────────────
                       Expanded(
                         child: LayoutBuilder(
@@ -177,7 +130,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.center,
                                       children: [
-                                        SizedBox(height: 16.h),
+                                        SizedBox(height: 40.h),
 
                                         // App Logo
                                         AppImage(SvgIcons.logo, height: 130.h),
@@ -401,7 +354,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
                                         // ── Sign Up Prompt ────────────────────────────
                                         Padding(
                                           padding: EdgeInsets.only(
-                                            bottom: 24.h,
+                                            bottom: 16.h,
                                             top: 12.h,
                                           ),
                                           child: RichText(
@@ -447,6 +400,16 @@ class _UserLoginPageState extends State<UserLoginPage> {
                                             ),
                                           ),
                                         ),
+
+                                        const Spacer(),
+
+                                        // ── Terms / privacy agreement ─────────────────
+                                        Padding(
+                                          padding: EdgeInsets.only(
+                                            bottom: 24.h,
+                                          ),
+                                          child: const AuthAgreementText(),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -465,5 +428,25 @@ class _UserLoginPageState extends State<UserLoginPage> {
         ),
       ),
     );
+  }
+
+  /// Client routing after a successful sign-in: finish onboarding first if
+  /// the account is incomplete, otherwise straight to home.
+  void _continueAsUser({
+    required bool isPersonalDataComplete,
+    required bool isSurveyComplete,
+  }) {
+    if (!isPersonalDataComplete || !isSurveyComplete) {
+      context.read<UserSetupCubit>().fetchLookups();
+    }
+    if (!isPersonalDataComplete) {
+      context.pushReplacement(UserAppRoutes.userInfo);
+    } else if (!isSurveyComplete) {
+      context.pushReplacement(UserAppRoutes.healthProblems);
+    } else {
+      // `go`, not `pushReplacement`: rebuilds the stack as just [home], so
+      // nothing from the auth flow is left underneath for back to return to.
+      context.go(UserAppRoutes.home);
+    }
   }
 }

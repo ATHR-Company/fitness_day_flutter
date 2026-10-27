@@ -173,10 +173,14 @@
     "apple_error_user_disabled": "This account has been disabled. Please contact support.",
     "remember_me": "Remember Me",
     "or": "or",
-    "back_to_role": "Back",
     "create_account": "Create Account",
     "no_account": "Don't have an account? ",
-    "password_blank": "Password cannot be only spaces"
+    "password_blank": "Password cannot be only spaces",
+    "agreement_text": "By continuing you agree to the ",
+    "terms_of_service": "Terms of Service",
+    "and": " and ",
+    "privacy_policy": "Privacy Policy",
+    "in_fitness_day": " of Fitness Day"
   },
   "home": {
     "performance_summary_title": "Performance Summary",
@@ -866,17 +870,10 @@
     "title_2": "Follow your daily habits easily",
     "subtitle_2": "Track your meals, water intake, and workouts with ease to maintain your fitness.",
     "title_3": "Reach your goal 50% faster!",
-    "subtitle_3": "We help you reach your goals 50% faster, and maintain your ideal weight."
-  },
-  "role_selection": {
-    "welcome_text": "Happy to see you again. Log in to continue your journey towards your strongest version",
-    "continue_as_user": "Continue as User",
-    "continue_as_specialist": "Continue as Specialist",
-    "agreement_text": "By continuing you agree to the ",
-    "terms_of_service": "Terms of Service",
-    "and": " and ",
-    "privacy_policy": "Privacy Policy",
-    "in_fitness_day": " of Fitness Day"
+    "subtitle_3": "We help you reach your goals 50% faster, and maintain your ideal weight.",
+    "language_title": "Choose your language",
+    "language_subtitle": "You can change it anytime from your profile.",
+    "continue": "Continue"
   },
   "auth_branch_qatif": "Fitness Day Branch Qatif",
   "auth_branch_dammam": "Fitness Day Branch Dammam",

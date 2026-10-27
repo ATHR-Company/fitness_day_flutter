@@ -60,7 +60,7 @@ class TokenInterceptor extends Interceptor {
   }
 
   /// The session can no longer be authenticated — clear all local session state
-  /// and send the user back to role selection.
+  /// and send the user back to the login screen.
   Future<void> _endSession(SessionEndReason reason, {String? serverMessage}) {
     return GetIt.instance<SessionManager>().endSession(
       reason: reason,

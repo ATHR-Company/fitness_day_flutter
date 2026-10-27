@@ -4,6 +4,7 @@
 
 abstract class  LocaleKeys {
   static const profile_not_set = 'profile_not_set';
+  static const errors_session_revoked = 'errors.session_revoked';
   static const errors_no_internet_title = 'errors.no_internet_title';
   static const errors_no_internet_subtitle = 'errors.no_internet_subtitle';
   static const errors_retry = 'errors.retry';
@@ -109,6 +110,7 @@ abstract class  LocaleKeys {
   static const login_verify_subtitle = 'login.verify_subtitle';
   static const login_verify_incomplete = 'login.verify_incomplete';
   static const login_resend_code = 'login.resend_code';
+  static const login_resend_code_in = 'login.resend_code_in';
   static const login_verify_success_title = 'login.verify_success_title';
   static const login_verify_success_subtitle = 'login.verify_success_subtitle';
   static const login_next = 'login.next';
@@ -167,10 +169,14 @@ abstract class  LocaleKeys {
   static const login_apple_error_user_disabled = 'login.apple_error_user_disabled';
   static const login_remember_me = 'login.remember_me';
   static const login_or = 'login.or';
-  static const login_back_to_role = 'login.back_to_role';
   static const login_create_account = 'login.create_account';
   static const login_no_account = 'login.no_account';
   static const login_password_blank = 'login.password_blank';
+  static const login_agreement_text = 'login.agreement_text';
+  static const login_terms_of_service = 'login.terms_of_service';
+  static const login_and = 'login.and';
+  static const login_privacy_policy = 'login.privacy_policy';
+  static const login_in_fitness_day = 'login.in_fitness_day';
   static const login = 'login';
   static const home_performance_summary_title = 'home.performance_summary_title';
   static const home_clients_count = 'home.clients_count';
@@ -290,6 +296,8 @@ abstract class  LocaleKeys {
   static const visits_change_time_button = 'visits.change_time_button';
   static const visits = 'visits';
   static const visit_details_field_required = 'visit_details.field_required';
+  static const visit_details_weight_required = 'visit_details.weight_required';
+  static const visit_details_height_required = 'visit_details.height_required';
   static const visit_details_field_invalid_number = 'visit_details.field_invalid_number';
   static const visit_details_field_must_be_positive = 'visit_details.field_must_be_positive';
   static const visit_details_field_percentage_range = 'visit_details.field_percentage_range';
@@ -319,6 +327,11 @@ abstract class  LocaleKeys {
   static const visit_details_enter_goal_placeholder = 'visit_details.enter_goal_placeholder';
   static const visit_details_goal_update_success = 'visit_details.goal_update_success';
   static const visit_details_goal_update_failure = 'visit_details.goal_update_failure';
+  static const visit_details_client_notes_title = 'visit_details.client_notes_title';
+  static const visit_details_client_notes_hint = 'visit_details.client_notes_hint';
+  static const visit_details_add_client_notes_dialog_title = 'visit_details.add_client_notes_dialog_title';
+  static const visit_details_client_notes_label = 'visit_details.client_notes_label';
+  static const visit_details_enter_client_notes_placeholder = 'visit_details.enter_client_notes_placeholder';
   static const visit_details_reschedule = 'visit_details.reschedule';
   static const visit_details_reschedule_title = 'visit_details.reschedule_title';
   static const visit_details_change_visit_location = 'visit_details.change_visit_location';
@@ -333,6 +346,7 @@ abstract class  LocaleKeys {
   static const visit_details_write_height = 'visit_details.write_height';
   static const visit_details_cm = 'visit_details.cm';
   static const visit_details_bmi = 'visit_details.bmi';
+  static const visit_details_bmi_auto_hint = 'visit_details.bmi_auto_hint';
   static const visit_details_body_fat_percentage = 'visit_details.body_fat_percentage';
   static const visit_details_write_body_fat_percentage = 'visit_details.write_body_fat_percentage';
   static const visit_details_fat_mass = 'visit_details.fat_mass';
@@ -354,6 +368,7 @@ abstract class  LocaleKeys {
   static const visit_details_add_meal = 'visit_details.add_meal';
   static const visit_details_add_exercise = 'visit_details.add_exercise';
   static const visit_details_add_activity = 'visit_details.add_activity';
+  static const visit_details_apply_program = 'visit_details.apply_program';
   static const visit_details_add = 'visit_details.add';
   static const visit_details_nutrition = 'visit_details.nutrition';
   static const visit_details_exercises = 'visit_details.exercises';
@@ -386,7 +401,24 @@ abstract class  LocaleKeys {
   static const meal_details_nutrition_fiber = 'meal_details.nutrition_fiber';
   static const meal_details_nutrition_cholesterol = 'meal_details.nutrition_cholesterol';
   static const meal_details = 'meal_details';
+  static const apply_program_title = 'apply_program.title';
+  static const apply_program_search_hint = 'apply_program.search_hint';
+  static const apply_program_no_programs = 'apply_program.no_programs';
+  static const apply_program_retry = 'apply_program.retry';
+  static const apply_program_weeks_count = 'apply_program.weeks_count';
+  static const apply_program_week = 'apply_program.week';
+  static const apply_program_week_summary = 'apply_program.week_summary';
+  static const apply_program_confirm_title = 'apply_program.confirm_title';
+  static const apply_program_confirm_body = 'apply_program.confirm_body';
+  static const apply_program_confirm_warning = 'apply_program.confirm_warning';
+  static const apply_program_confirm = 'apply_program.confirm';
+  static const apply_program_cancel = 'apply_program.cancel';
+  static const apply_program = 'apply_program';
   static const add_meal_title = 'add_meal.title';
+  static const add_meal_edit_title = 'add_meal.edit_title';
+  static const add_meal_ingredients = 'add_meal.ingredients';
+  static const add_meal_unit_gram = 'add_meal.unit_gram';
+  static const add_meal_select_type_and_name_first = 'add_meal.select_type_and_name_first';
   static const add_meal_meal_type = 'add_meal.meal_type';
   static const add_meal_meal_type_hint = 'add_meal.meal_type_hint';
   static const add_meal_meal_name = 'add_meal.meal_name';
@@ -412,6 +444,9 @@ abstract class  LocaleKeys {
   static const add_meal_meal_4 = 'add_meal.meal_4';
   static const add_meal = 'add_meal';
   static const add_exercise_title = 'add_exercise.title';
+  static const add_exercise_edit_title = 'add_exercise.edit_title';
+  static const add_exercise_unit_second = 'add_exercise.unit_second';
+  static const add_exercise_select_name_first = 'add_exercise.select_name_first';
   static const add_exercise_exercise_name = 'add_exercise.exercise_name';
   static const add_exercise_exercise_name_hint = 'add_exercise.exercise_name_hint';
   static const add_exercise_exercise_time = 'add_exercise.exercise_time';
@@ -430,6 +465,8 @@ abstract class  LocaleKeys {
   static const add_exercise_exercise_1 = 'add_exercise.exercise_1';
   static const add_exercise = 'add_exercise';
   static const add_activity_title = 'add_activity.title';
+  static const add_activity_edit_title = 'add_activity.edit_title';
+  static const add_activity_select_name_first = 'add_activity.select_name_first';
   static const add_activity_activity_name = 'add_activity.activity_name';
   static const add_activity_activity_name_hint = 'add_activity.activity_name_hint';
   static const add_activity_target_goal = 'add_activity.target_goal';
@@ -485,6 +522,9 @@ abstract class  LocaleKeys {
   static const conversations_unknown_client = 'conversations.unknown_client';
   static const conversations_show_more = 'conversations.show_more';
   static const conversations_show_less = 'conversations.show_less';
+  static const conversations_archived = 'conversations.archived';
+  static const conversations_no_search_results_title = 'conversations.no_search_results_title';
+  static const conversations_no_search_results = 'conversations.no_search_results';
   static const conversations = 'conversations';
   static const profile_title = 'profile.title';
   static const profile_personal_profile = 'profile.personal_profile';
@@ -573,6 +613,10 @@ abstract class  LocaleKeys {
   static const achievements_month_hero_subtitle = 'achievements.month_hero_subtitle';
   static const achievements_consistency_title = 'achievements.consistency_title';
   static const achievements_consistency_subtitle = 'achievements.consistency_subtitle';
+  static const achievements_unlocked_title = 'achievements.unlocked_title';
+  static const achievements_wall_title = 'achievements.wall_title';
+  static const achievements_unlocked_count = 'achievements.unlocked_count';
+  static const achievements_wall_empty = 'achievements.wall_empty';
   static const achievements = 'achievements';
   static const drawer_home = 'drawer.home';
   static const drawer_today_tasks = 'drawer.today_tasks';
@@ -604,6 +648,7 @@ abstract class  LocaleKeys {
   static const clients_page_client_name = 'clients_page.client_name';
   static const clients_page_goal = 'clients_page.goal';
   static const clients_page_last_visit = 'clients_page.last_visit';
+  static const clients_page_no_last_visit = 'clients_page.no_last_visit';
   static const clients_page_current_weight = 'clients_page.current_weight';
   static const clients_page_kg = 'clients_page.kg';
   static const clients_page_view_profile = 'clients_page.view_profile';
@@ -649,6 +694,8 @@ abstract class  LocaleKeys {
   static const clients_page_empty_subtitle = 'clients_page.empty_subtitle';
   static const clients_page_no_upcoming_visits = 'clients_page.no_upcoming_visits';
   static const clients_page_no_past_visits = 'clients_page.no_past_visits';
+  static const clients_page_no_upcoming_visits_subtitle = 'clients_page.no_upcoming_visits_subtitle';
+  static const clients_page_no_past_visits_subtitle = 'clients_page.no_past_visits_subtitle';
   static const clients_page = 'clients_page';
   static const auth_bmi_report_title = 'auth_bmi_report_title';
   static const auth_bmi_report_desc = 'auth_bmi_report_desc';
@@ -815,16 +862,10 @@ abstract class  LocaleKeys {
   static const onboarding_subtitle_2 = 'onboarding.subtitle_2';
   static const onboarding_title_3 = 'onboarding.title_3';
   static const onboarding_subtitle_3 = 'onboarding.subtitle_3';
+  static const onboarding_language_title = 'onboarding.language_title';
+  static const onboarding_language_subtitle = 'onboarding.language_subtitle';
+  static const onboarding_continue = 'onboarding.continue';
   static const onboarding = 'onboarding';
-  static const role_selection_welcome_text = 'role_selection.welcome_text';
-  static const role_selection_continue_as_user = 'role_selection.continue_as_user';
-  static const role_selection_continue_as_specialist = 'role_selection.continue_as_specialist';
-  static const role_selection_agreement_text = 'role_selection.agreement_text';
-  static const role_selection_terms_of_service = 'role_selection.terms_of_service';
-  static const role_selection_and = 'role_selection.and';
-  static const role_selection_privacy_policy = 'role_selection.privacy_policy';
-  static const role_selection_in_fitness_day = 'role_selection.in_fitness_day';
-  static const role_selection = 'role_selection';
   static const auth_branch_qatif = 'auth_branch_qatif';
   static const auth_branch_dammam = 'auth_branch_dammam';
   static const auth_branch_riyadh = 'auth_branch_riyadh';
@@ -882,6 +923,12 @@ abstract class  LocaleKeys {
   static const challenges_description_body = 'challenges.description_body';
   static const challenges_btn_next = 'challenges.btn_next';
   static const challenges_btn_join = 'challenges.btn_join';
+  static const challenges_btn_leave = 'challenges.btn_leave';
+  static const challenges_leave_title = 'challenges.leave_title';
+  static const challenges_leave_message = 'challenges.leave_message';
+  static const challenges_no_rules = 'challenges.no_rules';
+  static const challenges_completed = 'challenges.completed';
+  static const challenges_ended = 'challenges.ended';
   static const challenges_rule_1 = 'challenges.rule_1';
   static const challenges_rule_2 = 'challenges.rule_2';
   static const challenges_rule_3 = 'challenges.rule_3';
@@ -1015,6 +1062,12 @@ abstract class  LocaleKeys {
   static const market_payment_method_title = 'market.payment_method_title';
   static const market_payment_method_prompt = 'market.payment_method_prompt';
   static const market_payment_bank_transfer = 'market.payment_bank_transfer';
+  static const market_location_service_disabled = 'market.location_service_disabled';
+  static const market_location_permission_denied = 'market.location_permission_denied';
+  static const market_location_permission_blocked = 'market.location_permission_blocked';
+  static const market_location_timeout = 'market.location_timeout';
+  static const market_location_failed = 'market.location_failed';
+  static const market_open_settings = 'market.open_settings';
   static const market_map_picker_title = 'market.map_picker_title';
   static const market_confirm_location = 'market.confirm_location';
   static const market_branch_pickup_title = 'market.branch_pickup_title';
@@ -1043,6 +1096,8 @@ abstract class  LocaleKeys {
   static const market_street_hint = 'market.street_hint';
   static const market_postal_code_label = 'market.postal_code_label';
   static const market_field_required_error = 'market.field_required_error';
+  static const market_max_length_error = 'market.max_length_error';
+  static const market_postal_code_digits_error = 'market.postal_code_digits_error';
   static const market_postal_code_length_error = 'market.postal_code_length_error';
   static const market_map_location_label = 'market.map_location_label';
   static const market_change_location = 'market.change_location';
@@ -1127,6 +1182,12 @@ abstract class  LocaleKeys {
   static const market_market_title = 'market.market_title';
   static const market_favorites_title = 'market.favorites_title';
   static const market_favorites_empty = 'market.favorites_empty';
+  static const market_empty_products_title = 'market.empty_products_title';
+  static const market_empty_products_message = 'market.empty_products_message';
+  static const market_empty_category_title = 'market.empty_category_title';
+  static const market_empty_category_message = 'market.empty_category_message';
+  static const market_empty_plans_title = 'market.empty_plans_title';
+  static const market_empty_plans_message = 'market.empty_plans_message';
   static const market_category_all = 'market.category_all';
   static const market_category_slimming = 'market.category_slimming';
   static const market_category_supplements = 'market.category_supplements';
@@ -1204,6 +1265,8 @@ abstract class  LocaleKeys {
   static const hydration_decrease = 'hydration.decrease';
   static const hydration_reminder_time_label = 'hydration.reminder_time_label';
   static const hydration_enter_manually = 'hydration.enter_manually';
+  static const hydration_choose_amount_to_remove = 'hydration.choose_amount_to_remove';
+  static const hydration_litre_short = 'hydration.litre_short';
   static const hydration_save = 'hydration.save';
   static const hydration_reminder_title = 'hydration.reminder_title';
   static const hydration_save_changes_title = 'hydration.save_changes_title';

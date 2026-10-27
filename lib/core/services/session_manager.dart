@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fitness_day/core/cache/app_cache.dart';
 import 'package:fitness_day/core/cache/secure_cache.dart';
 import 'package:fitness_day/core/routes/app_router.dart';
-import 'package:fitness_day/core/routes/shared/shared_routes.dart';
+import 'package:fitness_day/core/routes/user_routes/app_routes.dart';
 import 'package:fitness_day/core/services/socket_service.dart';
 import 'package:fitness_day/core/widgets/app_snack_bar.dart';
 import 'package:fitness_day/fitness_day.dart';
@@ -22,7 +22,7 @@ enum SessionEndReason {
   loggedInElsewhere,
 }
 
-/// Ends the local session and returns the app to role selection.
+/// Ends the local session and returns the app to the login screen.
 ///
 /// One place, because the end of a session arrives through two channels and
 /// both must leave the app in exactly the same state:
@@ -106,7 +106,7 @@ class SessionManager {
       // what the lint is there to catch.
       final BuildContext? context = AppRouter.navigatorKey.currentContext;
       // ignore: use_build_context_synchronously
-      if (context != null) context.go(SharedRoutes.roleSelection);
+      if (context != null) context.go(UserAppRoutes.login);
 
       _announce(reason, serverMessage);
     } finally {

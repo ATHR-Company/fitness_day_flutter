@@ -17,7 +17,7 @@ import 'package:go_router/go_router.dart';
 /// Three cases it handles:
 ///
 /// 1. **Signed out** — the link is parked and the app falls back to its normal
-///    cold-start flow (splash → onboarding / role selection). Nothing is lost:
+///    cold-start flow (splash → onboarding / login). Nothing is lost:
 ///    the parked link is replayed the moment the auth flow lands on home.
 /// 2. **Signed in as a specialist** — user-side links have no specialist
 ///    equivalent, so they are dropped and the specialist keeps their own home.

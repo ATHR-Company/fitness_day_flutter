@@ -19,7 +19,9 @@ class ApiEndpoints {
 
   static const String userSignup = '/auth/user/signup';
   static const String userVerifyOtp = '/auth/user/verify-otp';
-  static const String userSignin = '/auth/user/signin';
+  /// Unified sign-in for every account. The server resolves the role from the
+  /// phone number and returns it as `data.type` (`user` | `specialist`).
+  static const String signin = '/auth/signin';
   static const String specialistSignin = '/auth/specialist/signin';
   static const String specialistSignout = '/auth/specialist/signout';
   static const String specialistHome = '/specialist-home';

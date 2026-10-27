@@ -9,12 +9,10 @@ import 'package:fitness_day/features/user/visits/presentation/manager/assessment
 import 'package:fitness_day/features/user/visits/presentation/manager/change_assessment_cubit.dart';
 import 'package:fitness_day/features/specialist/notifications/presentation/pages/specialist_notifications_page.dart';
 import 'package:fitness_day/features/user/notifications/presentation/pages/user_notifications_page.dart';
+import 'package:fitness_day/features/shared/onboarding/presentation/pages/language_selection_page.dart';
 import 'package:fitness_day/features/shared/onboarding/presentation/pages/onboarding_page.dart'
     as onboarding;
-import 'package:fitness_day/features/shared/role_selection/presentation/pages/role_selection_page.dart';
 import 'package:fitness_day/features/shared/splash/presentation/splash_screen.dart';
-import 'package:fitness_day/features/specialist/auth/presentation/pages/login_page.dart'
-    as specialist_login;
 import 'package:fitness_day/features/specialist/clients/presentation/pages/clients_page.dart';
 import 'package:fitness_day/features/specialist/home/presentation/screens/home_page.dart'
     as specialist_home;
@@ -83,18 +81,20 @@ class AppRouter {
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
+        path: SharedRoutes.languageSelection,
+        builder: (context, state) => const LanguageSelectionPage(),
+      ),
+      GoRoute(
         path: SharedRoutes.onboarding,
         builder: (context, state) => const onboarding.OnboardingPage(),
       ),
-      GoRoute(
-        path: SharedRoutes.roleSelection,
-        builder: (context, state) => const RoleSelectionPage(),
-      ),
 
       // ── Specialist Auth ───────────────────────────────────────────────────
+      // Specialists sign in on the unified login screen; the old path only
+      // forwards there so nothing that still points at it lands on a 404.
       GoRoute(
         path: SpecialistAppRoutes.login,
-        builder: (context, state) => const specialist_login.LoginPage(),
+        redirect: (context, state) => UserAppRoutes.login,
       ),
 
       // ── Specialist App ────────────────────────────────────────────────────
@@ -124,6 +124,8 @@ class AppRouter {
       ),
 
       // ── User Auth ─────────────────────────────────────────────────────────
+      // The single login screen for every account; the server decides from
+      // the phone number whether it opens the user or the specialist app.
       GoRoute(
         path: UserAppRoutes.login,
         builder: (context, state) => const user_login.UserLoginPage(),

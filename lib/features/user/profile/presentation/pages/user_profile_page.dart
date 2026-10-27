@@ -26,7 +26,6 @@ import 'package:fitness_day/core/cache/secure_cache.dart';
 import 'package:fitness_day/core/injection/injection_container.dart';
 import 'package:fitness_day/core/network/api_result.dart';
 import 'package:fitness_day/core/network/apple_sign_in_helper.dart';
-import 'package:fitness_day/core/routes/shared/shared_routes.dart';
 import 'package:fitness_day/core/widgets/confirm_dialog.dart';
 import 'package:fitness_day/fitness_day.dart';
 import '../../../user_home/presentation/widgets/user_app_drawer.dart';
@@ -71,7 +70,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         await getIt<AppCache>().clear();
         RoleNotifier.instance.setRole(AppRole.none);
         if (context.mounted) {
-          context.go(SharedRoutes.roleSelection);
+          context.go(UserAppRoutes.login);
           showAppSnackBar(context, text: data, isSuccess: true);
         }
       case FailureResult(:final failure):
