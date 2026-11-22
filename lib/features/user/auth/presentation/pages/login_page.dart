@@ -54,6 +54,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
 
   void _onLoginPressed() {
     if (_formKey.currentState?.validate() ?? false) {
+      context.read<UserSetupCubit>().startPhoneOnboarding();
       context.read<UserAuthCubit>().signin(
         UserSigninRequest(
           phone: _phoneController.text.trim(),
@@ -328,6 +329,15 @@ class _UserLoginPageState extends State<UserLoginPage> {
                                                         if (mounted) {
                                                           context
                                                               .read<
+                                                                UserSetupCubit
+                                                              >()
+                                                              .startIdentityProviderOnboarding(
+                                                                providerName:
+                                                                    result
+                                                                        .fullName,
+                                                              );
+                                                          context
+                                                              .read<
                                                                 UserAuthCubit
                                                               >()
                                                               .socialAuth(
@@ -364,10 +374,19 @@ class _UserLoginPageState extends State<UserLoginPage> {
                                                 ),
                                                 onTap: () async {
                                                   try {
-                                                    final idToken =
+                                                    final result =
                                                         await GoogleSignInHelper.signIn();
-                                                    if (idToken != null) {
+                                                    if (result != null) {
                                                       if (mounted) {
+                                                        context
+                                                            .read<
+                                                              UserSetupCubit
+                                                            >()
+                                                            .startIdentityProviderOnboarding(
+                                                              providerName:
+                                                                  result
+                                                                      .fullName,
+                                                            );
                                                         context
                                                             .read<
                                                               UserAuthCubit
@@ -375,7 +394,8 @@ class _UserLoginPageState extends State<UserLoginPage> {
                                                             .socialAuth(
                                                               provider:
                                                                   'GOOGLE',
-                                                              idToken: idToken,
+                                                              idToken: result
+                                                                  .idToken,
                                                             );
                                                       }
                                                     }

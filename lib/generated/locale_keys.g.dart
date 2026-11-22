@@ -122,6 +122,7 @@ abstract class  LocaleKeys {
   static const login_user_info_title = 'login.user_info_title';
   static const login_user_info_subtitle = 'login.user_info_subtitle';
   static const login_full_name_hint = 'login.full_name_hint';
+  static const login_default_member_name = 'login.default_member_name';
   static const login_gender_hint = 'login.gender_hint';
   static const login_birth_date_hint = 'login.birth_date_hint';
   static const login_height_hint = 'login.height_hint';

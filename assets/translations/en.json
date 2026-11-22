@@ -126,6 +126,7 @@
     "user_info_title": "About You",
     "user_info_subtitle": "Choose your gender now so we can provide you with a workout program and diet plans customized specifically for you.",
     "full_name_hint": "Full Name",
+    "default_member_name": "Fitness Day member",
     "gender_hint": "Gender",
     "birth_date_hint": "Birth Date",
     "height_hint": "Height",

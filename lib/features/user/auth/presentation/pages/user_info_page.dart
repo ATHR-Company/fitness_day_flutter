@@ -23,6 +23,7 @@ import 'package:fitness_day/features/user/auth/presentation/widgets/profile_vali
 import 'package:fitness_day/features/user/auth/presentation/widgets/weight_picker_dialog.dart';
 import 'package:fitness_day/features/user/auth/data/models/user_lookups_model.dart';
 import 'package:fitness_day/core/utils/no_script_input_formatter.dart';
+import 'package:fitness_day/generated/locale_keys.g.dart';
 
 class UserInfoPage extends StatefulWidget {
   const UserInfoPage({super.key});
@@ -148,7 +149,10 @@ class _UserInfoPageState extends State<UserInfoPage>
       final birthDateIso = _birthDate!.toUtc().toIso8601String();
 
       cubit.savePersonalData(
-        fullName: _fullNameController.text.trim(),
+        fullName: cubit.onboardingName.resolve(
+          typedName: _fullNameController.text,
+          fallback: LocaleKeys.login_default_member_name.tr(),
+        ),
         gender: genderVal,
         birthDate: birthDateIso,
         height: htVal,
@@ -351,7 +355,12 @@ class _UserInfoPageState extends State<UserInfoPage>
                         ),
                         SizedBox(height: 32.h),
 
-                        // 1. Full Name
+                        // Apple / Google already supplied the name (App
+                        // Review guideline 4), so it is never asked again.
+                        if (context
+                            .read<UserSetupCubit>()
+                            .onboardingName
+                            .asksUserForName) ...[
                         AppInfoField(
                           key: fieldKey(ProfileValidationKey.fullName),
                           errorText: errorFor(ProfileValidationKey.fullName),
@@ -371,6 +380,7 @@ class _UserInfoPageState extends State<UserInfoPage>
                           },
                         ),
                         SizedBox(height: 10.h),
+                        ],
 
                         // 2. Gender
                         AppInfoField(

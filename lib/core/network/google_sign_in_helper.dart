@@ -19,6 +19,15 @@ class GoogleSignInFailure implements Exception {
   String toString() => 'GoogleSignInFailure($code): $message';
 }
 
+/// A successful Google sign-in: the Firebase ID token for `POST /auth/social`
+/// plus the name on the Google account, so onboarding never asks for it.
+class GoogleSignInResult {
+  final String idToken;
+  final String? fullName;
+
+  const GoogleSignInResult({required this.idToken, this.fullName});
+}
+
 class GoogleSignInHelper {
   // Web Client ID (Google Cloud Console → Credentials → OAuth Web Application).
   // Required on Android to get an idToken back.
@@ -30,9 +39,9 @@ class GoogleSignInHelper {
     serverClientId: _webClientId,
   );
 
-  /// Returns the Firebase ID token, or `null` when the user dismissed the
-  /// Google account picker. Throws [GoogleSignInFailure] on a real error.
-  static Future<String?> signIn() async {
+  /// Returns `null` when the user dismissed the Google account picker.
+  /// Throws [GoogleSignInFailure] on a real error.
+  static Future<GoogleSignInResult?> signIn() async {
     try {
       if (await _googleSignIn.isSignedIn()) {
         await _googleSignIn.signOut();
@@ -58,7 +67,14 @@ class GoogleSignInHelper {
 
       // Retrieve the Firebase ID Token (iss: securetoken.google.com) instead
       // of the raw Google ID Token.
-      return await firebaseUser.getIdToken();
+      final String? token = await firebaseUser.getIdToken();
+      if (token == null || token.isEmpty) {
+        throw GoogleSignInFailure('login.google_error_generic'.tr());
+      }
+      return GoogleSignInResult(
+        idToken: token,
+        fullName: firebaseUser.displayName ?? account.displayName,
+      );
     } on GoogleSignInFailure {
       rethrow;
     } on PlatformException catch (e) {

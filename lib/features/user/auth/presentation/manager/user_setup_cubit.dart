@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fitness_day/core/cache/app_cache.dart';
 import 'package:fitness_day/core/errors/failures.dart';
 import 'package:fitness_day/core/network/api_result.dart';
+import 'package:fitness_day/features/user/auth/domain/entities/onboarding_name.dart';
 import 'package:fitness_day/features/user/auth/domain/entities/profile_validation_key.dart';
 import 'package:fitness_day/features/user/auth/data/models/user_lookups_model.dart';
 import 'package:fitness_day/features/user/auth/data/models/complete_personal_data_models.dart';
@@ -42,6 +43,9 @@ class UserSetupCubit extends Cubit<UserSetupState> {
   List<LookupItem> get activityLevels => _activityLevels;
   List<LookupItem> get branches => _branches;
 
+  OnboardingName _onboardingName = const OnboardingName.typedByUser();
+  OnboardingName get onboardingName => _onboardingName;
+
   // Intermediate registration data
   String? fullName;
   String? gender;
@@ -66,6 +70,18 @@ class UserSetupCubit extends Cubit<UserSetupState> {
   // Cached final report
   BodyReportModel? bodyReport;
   bool? isSubscribed;
+
+  /// Called right after Sign in with Apple / Google succeeds, before the
+  /// backend call, so the personal-data step skips the name field.
+  void startIdentityProviderOnboarding({required String? providerName}) {
+    resetForNewSignup();
+    _onboardingName = OnboardingName.fromIdentityProvider(providerName);
+  }
+
+  /// Phone sign-in: the account has no provider name, so the field is shown.
+  void startPhoneOnboarding() {
+    _onboardingName = const OnboardingName.typedByUser();
+  }
 
   void savePersonalData({
     required String fullName,
@@ -114,6 +130,7 @@ class UserSetupCubit extends Cubit<UserSetupState> {
   }
 
   void resetForNewSignup() {
+    _onboardingName = const OnboardingName.typedByUser();
     fullName = null;
     gender = null;
     birthDate = null;
